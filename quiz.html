@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site de Perguntas</title>
+<style>
+  body { margin: 0; padding: 24px; background: #0d1117; color: #f0f6fc; font-family: Arial, sans-serif; }
+  main { max-width: 500px; margin: auto; }
+  button { display: block; width: 100%; margin: 10px 0; padding: 14px; border: 0; border-radius: 8px;
+           background: #21262d; color: #fff; font-size: 1rem; text-align: left; cursor: pointer; }
+  button.certa { background: #238636; }
+  button.errada { background: #b62324; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quiz</h1>
+  <h2 id="pergunta"></h2>
+  <div id="opcoes"></div>
+  <button id="proxima" hidden>Próxima ➜</button>
+</main>
+<script>
+// Para mudar as perguntas, edite esta lista.
+// "certa" é a posição da resposta: 0 = primeira, 1 = segunda, 2 = terceira.
+const perguntas = [
+  { texto: "O que é um repositório?", opcoes: ["Uma senha", "A pasta do projeto", "Um navegador"], certa: 1 },
+  { texto: "Para que serve o commit?", opcoes: ["Salvar uma mudança", "Apagar a conta", "Comprar um domínio"], certa: 0 },
+  { texto: "Qual serviço do GitHub coloca um site no ar?", opcoes: ["Issues", "Actions Secrets", "Pages"], certa: 2 }
+];
+
+let atual = 0, pontos = 0;
+const titulo = document.getElementById("pergunta");
+const area = document.getElementById("opcoes");
+const proxima = document.getElementById("proxima");
+
+function mostrar() {
+  area.innerHTML = "";
+  proxima.hidden = true;
+  const p = perguntas[atual];
+  titulo.textContent = p.texto;
+  p.opcoes.forEach((opcao, i) => {
+    const botao = document.createElement("button");
+    botao.textContent = opcao;
+    botao.onclick = () => responder(i);
+    area.appendChild(botao);
+  });
+}
+
+function responder(i) {
+  const certa = perguntas[atual].certa;
+  const botoes = area.querySelectorAll("button");
+  botoes.forEach(b => b.disabled = true);
+  botoes[certa].classList.add("certa");
+  if (i === certa) pontos++;
+  else botoes[i].classList.add("errada");
+  proxima.hidden = false;
+}
+
+proxima.onclick = () => {
+  atual++;
+  if (atual < perguntas.length) return mostrar();
+  titulo.textContent = `Você acertou ${pontos} de ${perguntas.length}!`;
+  area.innerHTML = "";
+  proxima.hidden = true;
+};
+
+mostrar();
+</script>
+</body>
+</html>
